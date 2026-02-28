@@ -1,0 +1,577 @@
+from flask import Flask, render_template_string
+
+app = Flask(__name__)
+
+# HTML template as a multi-line string
+HTML_TEMPLATE = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Texla HVAC | Comfort & Efficiency</title>
+    <!-- Font Awesome 5 (free) for icons -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <!-- Google Fonts: Inter & Montserrat -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7fb;
+            color: #1e2b3c;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* header / navigation */
+        .navbar {
+            background-color: #0b2b40;
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0,20,30,0.1);
+        }
+
+        .navbar .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: #7ab8d9;
+        }
+
+        .logo span {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+            color: white;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #e0eef7;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+            font-size: 1.1rem;
+        }
+
+        .nav-links a:hover {
+            color: #ffb347;
+        }
+
+        /* hero section */
+        .hero {
+            background: linear-gradient(135deg, #0d3a4f 0%, #1b5e7a 100%);
+            color: white;
+            padding: 80px 0;
+            margin-bottom: 20px;
+        }
+
+        .hero .container {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .hero-text {
+            flex: 1 1 300px;
+        }
+
+        .hero-text h1 {
+            font-size: 3.2rem;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+            line-height: 1.2;
+            margin-bottom: 24px;
+        }
+
+        .hero-text .highlight {
+            color: #ffb347;
+        }
+
+        .hero-text p {
+            font-size: 1.2rem;
+            margin-bottom: 32px;
+            opacity: 0.9;
+            max-width: 550px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: #ffb347;
+            color: #0b2b40;
+            font-weight: 600;
+            padding: 14px 36px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            letter-spacing: 0.3px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+            transition: background 0.2s, transform 0.1s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: #ffa01e;
+            transform: scale(1.02);
+        }
+
+        .hero-image {
+            flex: 1 1 300px;
+            text-align: center;
+        }
+
+        .hero-image i {
+            font-size: 15rem;
+            color: #c1e4f7;
+            filter: drop-shadow(0 10px 12px rgba(0,0,0,0.3));
+        }
+
+        /* features / cards */
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+            margin: 60px 0 40px;
+            color: #0f3b4f;
+        }
+
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 60px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 32px 24px;
+            flex: 1 1 240px;
+            max-width: 300px;
+            text-align: center;
+            box-shadow: 0 12px 28px -8px rgba(0, 50, 70, 0.15);
+            transition: all 0.25s;
+            border: 1px solid rgba(123, 184, 217, 0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 22px 35px -8px #0b2b4050;
+            border-color: #7ab8d9;
+        }
+
+        .card i {
+            font-size: 3.5rem;
+            color: #1b6b92;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #0b2b40;
+        }
+
+        .card p {
+            color: #3e5a6b;
+        }
+
+        /* about / stats */
+        .about-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            align-items: center;
+            margin: 70px 0;
+            background: white;
+            padding: 48px 40px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        .about-text {
+            flex: 2 1 300px;
+        }
+
+        .about-text h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+            color: #0d3a4f;
+            margin-bottom: 24px;
+        }
+
+        .about-text p {
+            font-size: 1.1rem;
+            color: #2b4b5e;
+            margin-bottom: 30px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: left;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #ffb347;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #3d6377;
+        }
+
+        .about-image {
+            flex: 1 1 200px;
+            text-align: center;
+        }
+
+        .about-image i {
+            font-size: 9rem;
+            color: #2d7ea0;
+            opacity: 0.8;
+        }
+
+        /* CTA Banner */
+        .cta-banner {
+            background: linear-gradient(120deg, #0b2b40, #123e56);
+            border-radius: 40px;
+            padding: 56px 40px;
+            margin: 70px 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+        }
+
+        .cta-banner h3 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .cta-banner p {
+            font-size: 1.2rem;
+            opacity: 0.85;
+        }
+
+        .cta-banner .btn {
+            background-color: white;
+            color: #0b2b40;
+            box-shadow: none;
+            margin-top: 10px;
+        }
+
+        .cta-banner .btn:hover {
+            background-color: #ffb347;
+            color: #0b2b40;
+        }
+
+        /* footer */
+        .footer {
+            background-color: #07212e;
+            color: #cbdae4;
+            padding: 50px 0 30px;
+            border-radius: 40px 40px 0 0;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 40px;
+        }
+
+        .footer-col {
+            flex: 1 1 200px;
+        }
+
+        .footer-col .logo {
+            margin-bottom: 16px;
+        }
+
+        .footer-col .logo span {
+            font-size: 1.8rem;
+        }
+
+        .footer-col p {
+            margin-top: 8px;
+            color: #a3c2d4;
+        }
+
+        .footer-col h4 {
+            color: white;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-col ul li a {
+            color: #bcd3e3;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-col ul li a:hover {
+            color: #ffb347;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .social-icons a {
+            color: white;
+            background-color: #1f4a60;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            transition: background 0.2s;
+        }
+
+        .social-icons a:hover {
+            background-color: #ffb347;
+            color: #0b2b40;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 40px;
+            margin-top: 40px;
+            border-top: 1px solid #2b5066;
+            color: #98b8cd;
+        }
+
+        /* small adjustments */
+        @media (max-width: 700px) {
+            .navbar .container {
+                flex-direction: column;
+                gap: 16px;
+            }
+            .hero-text h1 {
+                font-size: 2.5rem;
+            }
+            .hero-image i {
+                font-size: 10rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- sticky navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-wind"></i>
+                <span>Texla HVAC</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Services</a></li>
+                <li><a href="#">Projects</a></li>
+                <li><a href="#">About</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- hero section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-text">
+                <h1>Precision climate <span class="highlight">control</span> for modern spaces</h1>
+                <p>Texla HVAC delivers cutting‑edge heating, ventilation & air conditioning. Engineered for efficiency, built to last.</p>
+                <a href="#" class="btn">Get a free estimate <i class="fas fa-arrow-right" style="margin-left: 8px;"></i></a>
+            </div>
+            <div class="hero-image">
+                <i class="fas fa-temperature-low"></i>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <!-- feature cards -->
+        <h2 class="section-title">Why choose Texla</h2>
+        <div class="cards">
+            <div class="card">
+                <i class="fas fa-leaf"></i>
+                <h3>Eco‑friendly</h3>
+                <p>High‑efficiency systems that reduce carbon footprint and utility bills.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-clock"></i>
+                <h3>24/7 service</h3>
+                <p>Emergency repairs and support, any time, day or night.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-tools"></i>
+                <h3>Certified techs</h3>
+                <p>NATE‑certified professionals with years of field experience.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-smile"></i>
+                <h3>Satisfaction</h3>
+                <p>100% satisfaction guarantee on every installation and repair.</p>
+            </div>
+        </div>
+
+        <!-- about + stats -->
+        <div class="about-grid">
+            <div class="about-text">
+                <h2>Trusted climate experts since 2008</h2>
+                <p>Texla HVAC has grown from a small family business to a regional leader in commercial and residential HVAC. We combine smart design, premium equipment, and meticulous installation to keep you comfortable year‑round.</p>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-number">5,200+</div>
+                        <div class="stat-label">systems installed</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">satisfaction</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">24/7</div>
+                        <div class="stat-label">emergency support</div>
+                    </div>
+                </div>
+            </div>
+            <div class="about-image">
+                <i class="fas fa-hvac"></i>  <!-- no official hvac icon, using ac unit as placeholder -->
+            </div>
+        </div>
+    </div>
+
+    <!-- call to action banner (full width inside container) -->
+    <div class="container">
+        <div class="cta-banner">
+            <div>
+                <h3>Ready to upgrade your comfort?</h3>
+                <p>Free consultation · same‑day estimates · veteran owned</p>
+            </div>
+            <a href="#" class="btn">Call (888) 555‑TEXLA <i class="fas fa-phone-alt" style="margin-left: 8px;"></i></a>
+        </div>
+    </div>
+
+    <!-- footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-col">
+                    <div class="logo">
+                        <i class="fas fa-wind"></i>
+                        <span>Texla HVAC</span>
+                    </div>
+                    <p>Heating · Cooling · Air quality</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Services</h4>
+                    <ul>
+                        <li><a href="#">Residential AC</a></li>
+                        <li><a href="#">Heating & furnaces</a></li>
+                        <li><a href="#">Commercial HVAC</a></li>
+                        <li><a href="#">Duct cleaning</a></li>
+                        <li><a href="#">Maintenance plans</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#">About us</a></li>
+                        <li><a href="#">Projects</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt" style="margin-right: 8px;"></i> 4102 Industrial Blvd, Houston, TX</li>
+                        <li><i class="fas fa-phone"></i> (888) 555-8395</li>
+                        <li><i class="fas fa-envelope"></i> service@texlahvac.com</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                &copy; 2025 Texla HVAC, Inc. All rights reserved. | <a href="#" style="color:#9fc5db;">Privacy</a> | <a href="#" style="color:#9fc5db;">Terms</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
+"""
+
+@app.route('/')
+def home():
+    return render_template_string(HTML_TEMPLATE)
+
+if __name__ == '__main__':
+    app.run(debug=True, host='0.0.0.0', port=5000)
